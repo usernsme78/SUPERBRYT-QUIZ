@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d0a1f">
+<title>SUPERBRYT QUIZ</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0a1f;--panel:#191431;--panel2:#211a42;--blue:#5b8cff;--cyan:#4de1e6;--text:#f7f5ff;--muted:#b9b3d1;--good:#3bd68a;--bad:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29205a 0,#0d0a1f 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(100%,680px);margin:auto;padding:22px 16px 36px}.brand{text-align:center;padding:16px 8px 22px}.logo{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(135deg,var(--blue),#9c5bff);display:grid;place-items:center;font-size:30px;font-weight:900;box-shadow:0 10px 35px #5b8cff55}.brand h1{font-size:27px;margin:0;letter-spacing:1px}.brand p{color:var(--muted);margin:7px 0 0}.panel{background:#191431ed;border:1px solid #ffffff17;border-radius:22px;padding:19px;box-shadow:0 16px 40px #0004}.section-title{font-size:18px;margin:0 0 13px}.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category{border:1px solid #ffffff20;background:var(--panel2);color:var(--text);border-radius:15px;padding:15px 10px;text-align:left;font-size:15px;font-weight:700;min-height:74px}.category small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.category:active,.answer:active{transform:scale(.98)}button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:15px;padding:15px;background:linear-gradient(100deg,var(--blue),#885cff);color:white;font-weight:800;margin-top:16px}.secondary{border:1px solid #ffffff2b;border-radius:13px;padding:12px 15px;background:#ffffff0c;color:var(--text);font-weight:700}.topline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:13px}.progress{height:8px;background:#ffffff18;border-radius:99px;overflow:hidden;margin-bottom:20px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .2s}.question{font-size:21px;line-height:1.35;margin:8px 0 20px}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;padding:15px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff0b;color:var(--text);font-weight:650}.answer.selected{border-color:var(--blue);background:#5b8cff30}.answer.correct{border-color:var(--good);background:#3bd68a20}.answer.wrong{border-color:var(--bad);background:#ff657a20}.feedback{color:var(--muted);font-size:14px;min-height:22px;margin-top:12px}.result{text-align:center}.score{font-size:48px;font-weight:900;color:var(--cyan);margin:10px}.muted{color:var(--muted)}.hidden{display:none!important}.foot{text-align:center;color:#8e87aa;font-size:12px;margin-top:18px}.pill{display:inline-block;background:#ffffff12;border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}
+@media(min-width:520px){.categories{grid-template-columns:repeat(3,minmax(0,1fr))}.category{text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">S</div><h1>SUPERBRYT QUIZ</h1><p>Conhecimento, desafios e diversão!</p></header>
+<section id="home" class="panel">
+<h2 class="section-title">Escolha uma categoria</h2>
+<div id="categories" class="categories"></div>
+<button id="start" class="primary" disabled>ESCOLHA UMA CATEGORIA</button>
+</section>
+<section id="game" class="panel hidden">
+<div class="topline"><span id="categoryName">Categoria</span><span id="counter">1/10</span></div>
+<div class="progress"><div id="progress" class="bar"></div></div>
+<h2 id="question" class="question"></h2>
+<div id="answers" class="answers"></div>
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<button id="next" class="primary" disabled>PRÓXIMA PERGUNTA</button>
+</section>
+<section id="result" class="panel result hidden">
+<span class="pill">RESULTADO FINAL</span><h2>Quiz concluído!</h2>
+<div id="score" class="score">0/0</div><p id="message" class="muted"></p>
+<button id="again" class="primary">JOGAR NOVAMENTE</button>
+<button id="homeBtn" class="secondary" style="width:100%;margin-top:10px">VOLTAR AO INÍCIO</button>
+</section>
+<div class="foot">SUPERBRYT • Versão 1.0.0</div>
+</main>
+<script>
+'use strict';
+const quizData = {
+  "Conhecimentos gerais":[
+    ["Qual é o maior oceano da Terra?",["Atlântico","Índico","Pacífico","Ártico"],2],
+    ["Quantos lados tem um hexágono?",["Cinco","Seis","Sete","Oito"],1],
+    ["Qual é a capital do Japão?",["Seul","Pequim","Tóquio","Bangkok"],2],
+    ["Qual planeta é conhecido como planeta vermelho?",["Vênus","Marte","Júpiter","Mercúrio"],1],
+    ["Quantos minutos há em duas horas?",["90","100","120","150"],2]
+  ],
+  "Ciências":[
+    ["Qual órgão é responsável por bombear o sangue?",["Pulmão","Coração","Estômago","Rim"],1],
+    ["Qual gás as plantas absorvem principalmente na fotossíntese?",["Oxigênio","Nitrogênio","Gás carbônico","Hidrogênio"],2],
+    ["Em que estado a água fica quando congela?",["Líquido","Gasoso","Sólido","Plasma"],2],
+    ["Qual é a estrela mais próxima da Terra?",["Sirius","Sol","Vega","Proxima Centauri"],1],
+    ["Qual parte da célula contém grande parte do DNA?",["Núcleo","Membrana","Citoplasma","Parede celular"],0]
+  ],
+  "Matemática":[
+    ["Quanto é 12 × 8?",["86","92","96","108"],2],
+    ["Qual é o resultado de 144 ÷ 12?",["10","11","12","14"],2],
+    ["Quanto é 25% de 200?",["25","40","50","75"],2],
+    ["Qual número é primo?",["21","27","29","33"],2],
+    ["Quanto é 3² + 4²?",["12","25","49","7"],1]
+  ],
+  "Geografia":[
+    ["Em qual continente fica o Brasil?",["Europa","América do Sul","África","Ásia"],1],
+    ["Qual é o maior país do mundo em área?",["Canadá","China","Rússia","Brasil"],2],
+    ["Qual linha imaginária divide a Terra em hemisférios Norte e Sul?",["Trópico de Câncer","Meridiano de Greenwich","Linha do Equador","Círculo Polar Ártico"],2],
+    ["Qual é o maior deserto quente do mundo?",["Saara","Gobi","Atacama","Kalahari"],0],
+    ["Qual é a capital do estado do Pará?",["Manaus","Macapá","Belém","São Luís"],2]
+  ],
+  "História":[
+    ["Em que ano ocorreu a chegada dos portugueses ao Brasil?",["1492","1500","1530","1822"],1],
+    ["Qual civilização construiu as pirâmides de Gizé?",["Romana","Egípcia","Grega","Persa"],1],
+    ["A Independência do Brasil foi proclamada em qual ano?",["1808","1822","1889","1900"],1],
+    ["Qual era a principal cidade do Império Romano?",["Atenas","Alexandria","Roma","Esparta"],2],
+    ["A Revolução Industrial começou em qual país?",["França","Inglaterra","Portugal","Espanha"],1]
+  ],
+  "Tecnologia":[
+    ["O que significa a sigla CPU?",["Central Processing Unit","Computer Personal Utility","Control Program User","Central Power Usage"],0],
+    ["Qual linguagem é usada para estruturar páginas web?",["HTML","SQL","Bash","Kotlin"],0],
+    ["O que é um navegador de internet?",["Um sistema de arquivos","Um aplicativo para acessar sites","Um tipo de processador","Um antivírus"],1],
+    ["Qual destes é um sistema operacional móvel?",["Android","HDMI","USB","HTML"],0],
+    ["O que significa Wi-Fi?",["Uma conexão de rede sem fio","Um tipo de cabo","Uma memória interna","Um formato de imagem"],0]
+  ],
+  "Games":[
+    ["Em Among Us, qual é o objetivo principal da tripulação?",["Construir uma base","Concluir tarefas e identificar impostores","Coletar moedas","Vencer uma corrida"],1],
+    ["Qual empresa criou Minecraft?",["Nintendo","Mojang","Valve","Sega"],1],
+    ["Em jogos, o que geralmente significa NPC?",["Personagem não jogável","Novo pacote de conteúdo","Nível principal concluído","Controle de partida"],0],
+    ["Qual destes é um gênero de jogo?",["RPG","PDF","HTTP","JPEG"],0],
+    ["Qual peça do xadrez se move em formato de L?",["Bispo","Torre","Cavalo","Rainha"],2]
+  ],
+  "Português":[
+    ["Qual é o plural de 'cidadão'?",["Cidadões","Cidadãos","Cidadães","Cidadãoses"],1],
+    ["Na palavra 'infeliz', qual é o prefixo?",["-liz","in-","fel","-iz"],1],
+    ["Qual destas palavras é um substantivo?",["Rapidamente","Bonito","Cidade","Correr"],2],
+    ["Qual sinal encerra uma pergunta direta?",["Vírgula","Ponto final","Ponto de interrogação","Dois-pontos"],2],
+    ["Qual é o antônimo de 'generoso'?",["Solidário","Egoísta","Gentil","Amável"],1]
+  ]
+};
+const icons={"Conhecimentos gerais":"🌎","Ciências":"🔬","Matemática":"➗","Geografia":"🗺️","História":"📜","Tecnologia":"💻","Games":"🎮","Português":"📚"};
+let selectedCategory=null, questions=[], index=0, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function renderCategories(){
+ const box=$("categories"); box.innerHTML="";
+ Object.keys(quizData).forEach(name=>{
+  const b=document.createElement("button"); b.className="category"; b.type="button";
+  b.innerHTML=`${icons[name]} ${name}<small>${quizData[name].length} perguntas</small>`;
+  b.addEventListener("click",()=>{selectedCategory=name;[...box.children].forEach(x=>x.style.borderColor="");b.style.borderColor="var(--cyan)";$("start").disabled=false;$("start").textContent="COMEÇAR QUIZ";});
+  box.appendChild(b);
+ });
+}
+function startQuiz(){
+ questions=quizData[selectedCategory].map(q=>({q:q[0],opts:q[1],answer:q[2]})).sort(()=>Math.random()-.5);
+ index=0;score=0;locked=false;$("categoryName").textContent=selectedCategory;show("game");renderQuestion();
+}
+function renderQuestion(){
+ locked=false;const q=questions[index];$("counter").textContent=`${index+1}/${questions.length}`;
+ $("progress").style.width=`${index/questions.length*100}%`;$("question").textContent=q.q;
+ $("answers").innerHTML="";$("feedback").textContent="";$("next").disabled=true;
+ q.opts.forEach((label,i)=>{const b=document.createElement("button");b.className="answer";b.type="button";b.textContent=`${String.fromCharCode(65+i)}. ${label}`;b.addEventListener("click",()=>choose(i,b));$("answers").appendChild(b);});
+}
+function choose(choice,button){
+ if(locked)return;locked=true;const q=questions[index];const buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add("correct");});
+ if(choice===q.answer){score++;$("feedback").textContent="Muito bem! Você acertou. 🎉";}
+ else{button.classList.add("wrong");$("feedback").textContent=`Não foi dessa vez! Resposta: ${q.opts[q.answer]}.`;}
+ $("next").disabled=false;$("next").textContent=index===questions.length-1?"VER RESULTADO":"PRÓXIMA PERGUNTA";
+}
+function nextQuestion(){if(!locked)return;index++;if(index<questions.length){renderQuestion();}else finish();}
+function finish(){
+ show("result");$("score").textContent=`${score}/${questions.length}`;
+ const pct=score/questions.length;
+ $("message").textContent=pct===1?"Perfeito! Você acertou todas!":pct>=.6?"Mandou bem! Continue praticando.":"Boa tentativa! Jogue novamente para melhorar sua pontuação.";
+}
+$("start").addEventListener("click",()=>{if(selectedCategory)startQuiz();});
+$("next").addEventListener("click",nextQuestion);
+$("again").addEventListener("click",startQuiz);
+$("homeBtn").addEventListener("click",()=>show("home"));
+renderCategories();
+</script>
+</body>
+</html>
